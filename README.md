@@ -1,0 +1,1 @@
+# strix-demo-quickscan-report
