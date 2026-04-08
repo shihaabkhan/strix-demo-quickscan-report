@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strix Security Report — demo.testfire.net</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: #1f2430;
+    --border2: #252c3a;
+    --critical: #ff3b3b;
+    --critical-bg: rgba(255,59,59,0.08);
+    --critical-glow: rgba(255,59,59,0.25);
+    --high: #ff8c00;
+    --high-bg: rgba(255,140,0,0.08);
+    --high-glow: rgba(255,140,0,0.2);
+    --medium: #f5c518;
+    --low: #22c55e;
+    --accent: #4f9eff;
+    --accent-glow: rgba(79,158,255,0.2);
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --muted2: #94a3b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    padding: 56px 60px 48px;
+    background: linear-gradient(135deg, #0e1117 0%, #0a0c10 60%);
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,59,59,0.12) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 200px;
+    width: 400px; height: 300px;
+    background: radial-gradient(circle, rgba(79,158,255,0.07) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+
+  .logo-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, #ff3b3b, #ff6b35);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 24px rgba(255,59,59,0.4);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 1px;
+  }
+
+  .report-meta {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 2;
+  }
+
+  .report-meta span {
+    color: var(--accent);
+  }
+
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .header-title em {
+    font-style: normal;
+    color: var(--critical);
+  }
+
+  .header-target {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-target::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--low);
+    box-shadow: 0 0 8px var(--low);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── STAT BAR ── */
+  .stat-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-item {
+    background: var(--surface);
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .stat-item:hover { background: var(--surface2); }
+
+  .stat-item.critical::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--critical);
+    box-shadow: 0 0 12px var(--critical);
+  }
+
+  .stat-item.high::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--high);
+  }
+
+  .stat-item.blue::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .stat-item.critical .stat-value { color: var(--critical); }
+  .stat-item.high .stat-value { color: var(--high); }
+  .stat-item.blue .stat-value { color: var(--accent); }
+  .stat-item:not(.critical):not(.high):not(.blue) .stat-value { color: #fff; }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    padding: 48px 60px;
+    max-width: 1400px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── VULNERABILITY CARDS ── */
+  .vuln-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  .vuln-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  .vuln-card:hover {
+    transform: translateY(-1px);
+  }
+
+  .vuln-card.critical { border-color: rgba(255,59,59,0.3); }
+  .vuln-card.critical:hover { border-color: rgba(255,59,59,0.6); box-shadow: 0 8px 32px rgba(255,59,59,0.12); }
+
+  .vuln-card.high { border-color: rgba(255,140,0,0.25); }
+  .vuln-card.high:hover { border-color: rgba(255,140,0,0.5); box-shadow: 0 8px 32px rgba(255,140,0,0.1); }
+
+  .vuln-header {
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .severity-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .severity-badge.critical {
+    background: var(--critical-bg);
+    color: var(--critical);
+    border: 1px solid rgba(255,59,59,0.3);
+  }
+
+  .severity-badge.high {
+    background: var(--high-bg);
+    color: var(--high);
+    border: 1px solid rgba(255,140,0,0.3);
+  }
+
+  .vuln-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .cvss-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .cvss-score.critical { color: var(--critical); }
+  .cvss-score.high { color: var(--high); }
+
+  .cvss-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 1px;
+  }
+
+  .expand-btn {
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 8px 14px;
+    color: var(--muted2);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .expand-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .vuln-meta {
+    padding: 0 28px 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .meta-chip .label { color: var(--muted); }
+  .meta-chip .val { color: var(--muted2); }
+
+  .vuln-body {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .vuln-body.open { display: block; }
+
+  .vuln-body-inner {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  .detail-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .detail-block.full { grid-column: 1 / -1; }
+
+  .detail-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .detail-text {
+    font-size: 13.5px;
+    color: var(--muted2);
+    line-height: 1.7;
+  }
+
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: #a8dadc;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+
+  .code-bad { color: #ff6b6b; }
+  .code-good { color: #69db7c; }
+
+  .fix-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .fix-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .fix-label.bad { color: var(--critical); }
+  .fix-label.good { color: var(--low); }
+
+  .remediation-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .remediation-list li {
+    font-size: 13px;
+    color: var(--muted2);
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .remediation-list li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: bold;
+  }
+
+  /* ── ACTIVITY TIMELINE ── */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 60px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+
+  .info-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .agent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .agent-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .agent-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .agent-name {
+    font-size: 13px;
+    color: var(--muted2);
+    flex: 1;
+  }
+
+  .agent-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .agent-bar {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    width: 60px;
+    overflow: hidden;
+  }
+
+  .agent-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #7b9fff);
+    border-radius: 2px;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .tool-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .tool-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted2);
+    margin-bottom: 4px;
+  }
+
+  .tool-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  /* ── SCAN INFO ── */
+  .scan-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  .info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .info-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .info-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted2);
+  }
+
+  /* ── CVSS BREAKDOWN ── */
+  .cvss-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .cvss-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .cvss-cell-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .cvss-cell-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ── DUPLICATE BLOCK ── */
+  .dedup-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 60px;
+  }
+
+  .dedup-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dedup-badge {
+    background: rgba(79,158,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(79,158,255,0.3);
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    letter-spacing: 1px;
+  }
+
+  .dedup-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dedup-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .dedup-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(79,158,255,0.1);
+    border: 1px solid rgba(79,158,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .dedup-content { flex: 1; }
+  .dedup-vuln-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .dedup-reason { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .dedup-confidence {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.5s forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: none; }
+  }
+
+  .vuln-card:nth-child(1) { animation-delay: 0.05s; }
+  .vuln-card:nth-child(2) { animation-delay: 0.1s; }
+  .vuln-card:nth-child(3) { animation-delay: 0.15s; }
+  .vuln-card:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-top">
+    <div class="logo-badge">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">STRIX</div>
+        <div class="logo-sub">Security Intelligence Platform</div>
+      </div>
+    </div>
+    <div class="report-meta">
+      <div>RUN ID &nbsp;<span>demo-testfire-net_19a7</span></div>
+      <div>DATE &nbsp;&nbsp;&nbsp;<span>2026-04-07</span></div>
+      <div>DURATION <span>~30 min</span></div>
+      <div>STATUS &nbsp;<span style="color: var(--low);">COMPLETED</span></div>
+    </div>
+  </div>
+  <div class="header-title">Security Scan<br>Report <em>.</em></div>
+  <div class="header-target">
+    Scan Target &nbsp;·&nbsp; https://demo.testfire.net &nbsp;·&nbsp; Web Application
+  </div>
+</header>
+
+<!-- ── STAT BAR ── -->
+<div class="stat-bar">
+  <div class="stat-item critical">
+    <div class="stat-label">Critical</div>
+    <div class="stat-value">2</div>
+    <div class="stat-sub">CVSS 10.0 each</div>
+  </div>
+  <div class="stat-item high">
+    <div class="stat-label">High</div>
+    <div class="stat-value">2</div>
+    <div class="stat-sub">CVSS 7.5 – 8.1</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Total Findings</div>
+    <div class="stat-value">4</div>
+    <div class="stat-sub">Confirmed unique</div>
+  </div>
+  <div class="stat-item blue">
+    <div class="stat-label">AI Agents</div>
+    <div class="stat-value">12</div>
+    <div class="stat-sub">Specialized agents</div>
+  </div>
+  <div class="stat-item blue">
+    <div class="stat-label">Tool Executions</div>
+    <div class="stat-value">932</div>
+    <div class="stat-sub">466 tool calls</div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- Vulnerabilities -->
+  <div class="section-title">Vulnerabilities Found</div>
+  <div class="vuln-list">
+
+    <!-- VULN 1 -->
+    <div class="vuln-card critical fade-in">
+      <div class="vuln-header">
+        <div>
+          <div class="severity-badge critical">Critical</div>
+        </div>
+        <div class="vuln-title">SQL Injection in /login Endpoint Allows Authentication Bypass and Database Compromise</div>
+        <div>
+          <div class="cvss-score critical">10.0</div>
+          <div class="cvss-label">CVSS v3</div>
+        </div>
+        <button class="expand-btn" onclick="toggle(this, 'v1')">View Details ↓</button>
+      </div>
+      <div class="vuln-meta">
+        <div class="meta-chip"><span class="label">ID</span><span class="val">vuln-0001</span></div>
+        <div class="meta-chip"><span class="label">CWE</span><span class="val">CWE-89</span></div>
+        <div class="meta-chip"><span class="label">Endpoint</span><span class="val">POST /login</span></div>
+        <div class="meta-chip"><span class="label">File</span><span class="val">src/login.php:42</span></div>
+      </div>
+      <div class="vuln-body" id="v1">
+        <div class="vuln-body-inner">
+          <div class="detail-block">
+            <div class="detail-label">📋 Description</div>
+            <div class="detail-text">A critical SQL injection vulnerability exists in the <code style="font-family:monospace;color:#a8dadc">/login</code> endpoint. The username field accepts unsanitized input, allowing attackers to bypass authentication and compromise the entire database — including all user credentials and roles.</div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-label">💥 Impact</div>
+            <div class="detail-text">
+              <ul class="remediation-list">
+                <li>Complete authentication bypass — no credentials required</li>
+                <li>Full database exfiltration (usernames, emails, password hashes)</li>
+                <li>Privilege escalation to administrative accounts</li>
+                <li>Potential lateral movement if credentials are reused</li>
+              </ul>
+            </div>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">🔧 Code Fix — src/login.php</div>
+            <div class="fix-compare">
+              <div>
+                <div class="fix-label bad">✗ Vulnerable</div>
+                <div class="code-block"><span class="code-bad">$query = "SELECT * FROM users WHERE username = '"
+       . $_POST['username'] . "' AND password = '"
+       . $_POST['password'] . "'";</span>
+$result = mysqli_query($connection, $query);
+if ($result && mysqli_num_rows($result) > 0) {
+    $user = mysqli_fetch_assoc($result);
+    $_SESSION['user'] = $user;
+    header("Location: dashboard.php");
+}</div>
+              </div>
+              <div>
+                <div class="fix-label good">✓ Fixed</div>
+                <div class="code-block"><span class="code-good">$stmt = $connection->prepare(
+    "SELECT * FROM users WHERE username = ? AND password = ?"
+);
+$stmt->bind_param("ss", $_POST['username'], $_POST['password']);
+$stmt->execute();</span>
+$result = $stmt->get_result();
+if ($result && $result->num_rows > 0) {
+    $user = $result->fetch_assoc();
+    $_SESSION['user'] = $user;
+    header("Location: dashboard.php");
+}</div>
+              </div>
+            </div>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">🛡 Remediation Steps</div>
+            <ul class="remediation-list">
+              <li>Use parameterized queries / prepared statements for all DB interactions</li>
+              <li>Implement strict allowlist input validation on all user-facing fields</li>
+              <li>Suppress detailed database error messages in production</li>
+              <li>Deploy WAF rules to detect and block SQLi payloads</li>
+              <li>Add rate limiting and MFA on the login endpoint</li>
+            </ul>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">📊 CVSS v3 Breakdown</div>
+            <div class="cvss-grid">
+              <div class="cvss-cell"><div class="cvss-cell-key">Attack Vector</div><div class="cvss-cell-val">Network</div></div>
+              <div class="cvss-cell"><div class="cvss-cell-key">Complexity</div><div class="cvss-cell-val">Low</div></div>
+              <div class="cvss-cell"><div class="cvss-cell-key">Privileges Req.</div><div class="cvss-cell-val">None</div></div>
+              <div class="cvss-cell"><div class="cvss-cell-key">User Interaction</div><div class="cvss-cell-val">None</div></div>
+              <div class="cvss-cell"><div class="cvss-cell-key">Confidentiality</div><div class="cvss-cell-val" style="color:var(--critical)">High</div></div>
+              <div class="cvss-cell"><div class="cvss-cell-key">Integrity</div><div class="cvss-cell-val" style="color:var(--critical)">High</div></div>
+              <div class="cvss-cell"><div class="cvss-cell-key">Availability</div><div class="cvss-cell-val">None</div></div>
+              <div class="cvss-cell"><div class="cvss-cell-key">Scope</div><div class="cvss-cell-val">Changed</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VULN 2 -->
+    <div class="vuln-card critical fade-in">
+      <div class="vuln-header">
+        <div>
+          <div class="severity-badge critical">Critical</div>
+        </div>
+        <div class="vuln-title">Broken Access Control in /admin Endpoint Allows Privilege Escalation</div>
+        <div>
+          <div class="cvss-score critical">10.0</div>
+          <div class="cvss-label">CVSS v3</div>
+        </div>
+        <button class="expand-btn" onclick="toggle(this, 'v2')">View Details ↓</button>
+      </div>
+      <div class="vuln-meta">
+        <div class="meta-chip"><span class="label">ID</span><span class="val">vuln-0002</span></div>
+        <div class="meta-chip"><span class="label">CWE</span><span class="val">CWE-287</span></div>
+        <div class="meta-chip"><span class="label">Endpoint</span><span class="val">GET /admin</span></div>
+        <div class="meta-chip"><span class="label">File</span><span class="val">src/admin.php:25</span></div>
+      </div>
+      <div class="vuln-body" id="v2">
+        <div class="vuln-body-inner">
+          <div class="detail-block">
+            <div class="detail-label">📋 Description</div>
+            <div class="detail-text">The <code style="font-family:monospace;color:#a8dadc">/admin</code> endpoint checks only whether a session exists, not the user's role. Any authenticated regular user can navigate directly to the admin panel and perform administrative actions.</div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-label">💥 Impact</div>
+            <div class="detail-text">
+              <ul class="remediation-list">
+                <li>Full privilege escalation from regular user to admin</li>
+                <li>Ability to modify user accounts, roles, and permissions</li>
+                <li>Data manipulation and deletion</li>
+                <li>Complete system compromise via admin functionality</li>
+              </ul>
+            </div>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">🔧 Code Fix — src/admin.php</div>
+            <div class="fix-compare">
+              <div>
+                <div class="fix-label bad">✗ Vulnerable</div>
+                <div class="code-block"><span class="code-bad">if (isset($_SESSION['user'])) {</span>
+    // Load admin dashboard
+    include 'templates/admin-dashboard.php';
+} else {
+    header("Location: login.php");
+    exit();
+}</div>
+              </div>
+              <div>
+                <div class="fix-label good">✓ Fixed</div>
+                <div class="code-block"><span class="code-good">if (isset($_SESSION['user'])
+    && $_SESSION['user']['role'] === 'admin') {</span>
+    // Load admin dashboard
+    include 'templates/admin-dashboard.php';
+} else {
+    header("Location: unauthorized.php");
+    exit();
+}</div>
+              </div>
+            </div>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">🛡 Remediation Steps</div>
+            <ul class="remediation-list">
+              <li>Implement Role-Based Access Control (RBAC) with explicit role checks on all admin endpoints</li>
+              <li>Adopt a deny-by-default policy — all privileged routes must explicitly grant access</li>
+              <li>Use a centralized authorization middleware rather than per-page checks</li>
+              <li>Log and alert on unauthorized access attempts to privileged endpoints</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VULN 3 -->
+    <div class="vuln-card high fade-in">
+      <div class="vuln-header">
+        <div>
+          <div class="severity-badge high">High</div>
+        </div>
+        <div class="vuln-title">Reflected Cross-Site Scripting (XSS) in Search Functionality</div>
+        <div>
+          <div class="cvss-score high">8.1</div>
+          <div class="cvss-label">CVSS v3</div>
+        </div>
+        <button class="expand-btn" onclick="toggle(this, 'v3')">View Details ↓</button>
+      </div>
+      <div class="vuln-meta">
+        <div class="meta-chip"><span class="label">ID</span><span class="val">vuln-0003</span></div>
+        <div class="meta-chip"><span class="label">CWE</span><span class="val">CWE-79</span></div>
+        <div class="meta-chip"><span class="label">Endpoint</span><span class="val">GET /search.jsp</span></div>
+        <div class="meta-chip"><span class="label">File</span><span class="val">search.jsp:1-100</span></div>
+      </div>
+      <div class="vuln-body" id="v3">
+        <div class="vuln-body-inner">
+          <div class="detail-block">
+            <div class="detail-label">📋 Description</div>
+            <div class="detail-text">The <code style="font-family:monospace;color:#a8dadc">query</code> parameter in <code style="font-family:monospace;color:#a8dadc">/search.jsp</code> is reflected in the response without HTML encoding, allowing injected JavaScript to execute in any victim's browser who clicks a crafted link.</div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-label">💥 Impact</div>
+            <div class="detail-text">
+              <ul class="remediation-list">
+                <li>Session cookie theft enabling account takeover</li>
+                <li>Phishing / fake content injection in trusted domain</li>
+                <li>Redirecting users to malicious sites</li>
+                <li>Arbitrary JavaScript execution in victim's browser</li>
+              </ul>
+            </div>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">🔧 Code Fix — search.jsp</div>
+            <div class="fix-compare">
+              <div>
+                <div class="fix-label bad">✗ Vulnerable</div>
+                <div class="code-block"><span class="code-bad">&lt;p&gt;No results found for:
+  &lt;%= request.getParameter("query") %&gt;
+&lt;/p&gt;</span></div>
+              </div>
+              <div>
+                <div class="fix-label good">✓ Fixed</div>
+                <div class="code-block"><span class="code-good">&lt;p&gt;No results found for:
+  &lt;%= org.owasp.encoder.Encode
+        .forHtml(request.getParameter("query")) %&gt;
+&lt;/p&gt;</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">🛡 Remediation Steps</div>
+            <ul class="remediation-list">
+              <li>Apply HTML entity encoding to all user-supplied output (use OWASP ESAPI or equivalent)</li>
+              <li>Implement a strict Content Security Policy (CSP) header to block inline script execution</li>
+              <li>Add X-Content-Type-Options, X-Frame-Options, and X-XSS-Protection headers</li>
+              <li>Validate input against an allowlist of expected characters on the server side</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VULN 4 -->
+    <div class="vuln-card high fade-in">
+      <div class="vuln-header">
+        <div>
+          <div class="severity-badge high">High</div>
+        </div>
+        <div class="vuln-title">Windows System Device Files Exposed via Web Interface (Information Disclosure)</div>
+        <div>
+          <div class="cvss-score high">7.5</div>
+          <div class="cvss-label">CVSS v3</div>
+        </div>
+        <button class="expand-btn" onclick="toggle(this, 'v4')">View Details ↓</button>
+      </div>
+      <div class="vuln-meta">
+        <div class="meta-chip"><span class="label">ID</span><span class="val">vuln-0004</span></div>
+        <div class="meta-chip"><span class="label">CWE</span><span class="val">CWE-22</span></div>
+        <div class="meta-chip"><span class="label">Endpoints</span><span class="val">/aux /com1–4 /con</span></div>
+        <div class="meta-chip"><span class="label">File</span><span class="val">conf/web.xml:45</span></div>
+      </div>
+      <div class="vuln-body" id="v4">
+        <div class="vuln-body-inner">
+          <div class="detail-block">
+            <div class="detail-label">📋 Description</div>
+            <div class="detail-text">Windows system device file names (<code style="font-family:monospace;color:#a8dadc">/aux, /com1, /com2, /com3, /com4, /con</code>) return HTTP 200 OK responses via the web interface. These reserved OS-level resources should never be accessible through HTTP and indicate a server misconfiguration that may expose system-level information.</div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-label">💥 Impact</div>
+            <div class="detail-text">
+              <ul class="remediation-list">
+                <li>Potential disclosure of system-level configuration details</li>
+                <li>Fingerprinting of underlying Windows server infrastructure</li>
+                <li>Indicates broader misconfiguration that may lead to deeper exploits</li>
+              </ul>
+            </div>
+          </div>
+          <div class="detail-block full">
+            <div class="detail-label">🛡 Remediation Steps</div>
+            <ul class="remediation-list">
+              <li>Configure the web server to explicitly block requests to OS device file names and return HTTP 403</li>
+              <li>Review and harden the servlet container's <code style="font-family:monospace;color:#a8dadc">web.xml</code> to deny access to all non-application paths</li>
+              <li>Deploy WAF rules filtering requests for system-reserved file names</li>
+              <li>Apply principle of least privilege — serve only explicitly defined application routes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Deduplication -->
+  <div class="section-title">Intelligent Deduplication</div>
+  <div class="dedup-section">
+    <div class="dedup-title">
+      Duplicate Findings Suppressed
+      <span class="dedup-badge">AI-POWERED</span>
+    </div>
+    <div class="dedup-items">
+      <div class="dedup-item">
+        <div class="dedup-icon">🔁</div>
+        <div class="dedup-content">
+          <div class="dedup-vuln-title">Reflected XSS in /search.jsp (duplicate of vuln-0003)</div>
+          <div class="dedup-reason">A second agent independently discovered the same XSS vulnerability via a different payload encoding. The deduplication engine matched it with 98% confidence — same root cause, same endpoint, same exploitation method.</div>
+        </div>
+        <div class="dedup-confidence">98% match</div>
+      </div>
+      <div class="dedup-item">
+        <div class="dedup-icon">🔁</div>
+        <div class="dedup-content">
+          <div class="dedup-vuln-title">SQL Injection in /api/login (duplicate of vuln-0001)</div>
+          <div class="dedup-reason">JS Analysis Agent found a variant using /api/login instead of /login. Suppressed as a duplicate with 98% confidence — identical root cause (missing parameterized queries), same authentication bypass impact.</div>
+        </div>
+        <div class="dedup-confidence">98% match</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent & Tool Activity -->
+  <div class="section-title">Scan Activity</div>
+  <div class="timeline-grid">
+    <div class="info-card">
+      <div class="info-card-title">🤖 Agent Activity</div>
+      <div class="agent-list">
+        <div class="agent-row">
+          <div class="agent-dot" style="background:#4f9eff"></div>
+          <div class="agent-name">JS Analysis Agent</div>
+          <div class="agent-bar"><div class="agent-bar-fill" style="width:100%"></div></div>
+          <div class="agent-count">153 events</div>
+        </div>
+        <div class="agent-row">
+          <div class="agent-dot" style="background:#7b9fff"></div>
+          <div class="agent-name">Reconnaissance Agent</div>
+          <div class="agent-bar"><div class="agent-bar-fill" style="width:95%"></div></div>
+          <div class="agent-count">146 events</div>
+        </div>
+        <div class="agent-row">
+          <div class="agent-dot" style="background:#a0b4ff"></div>
+          <div class="agent-name">Login Security Agent</div>
+          <div class="agent-bar"><div class="agent-bar-fill" style="width:95%"></div></div>
+          <div class="agent-count">146 events</div>
+        </div>
+        <div class="agent-row">
+          <div class="agent-dot" style="background:#b8c8ff"></div>
+          <div class="agent-name">Admin Access Agent</div>
+          <div class="agent-bar"><div class="agent-bar-fill" style="width:95%"></div></div>
+          <div class="agent-count">146 events</div>
+        </div>
+        <div class="agent-row">
+          <div class="agent-dot" style="background:#c8d8ff"></div>
+          <div class="agent-name">Root Agent</div>
+          <div class="agent-bar"><div class="agent-bar-fill" style="width:91%"></div></div>
+          <div class="agent-count">140 events</div>
+        </div>
+        <div class="agent-row">
+          <div class="agent-dot" style="background:#7ba8ff"></div>
+          <div class="agent-name">JS Static Analysis Agent</div>
+          <div class="agent-bar"><div class="agent-bar-fill" style="width:87%"></div></div>
+          <div class="agent-count">134 events</div>
+        </div>
+        <div class="agent-row">
+          <div class="agent-dot" style="background:#94b4ff"></div>
+          <div class="agent-name">Search Endpoint Agent</div>
+          <div class="agent-bar"><div class="agent-bar-fill" style="width:57%"></div></div>
+          <div class="agent-count">87 events</div>
+        </div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">🛠 Top Tools Executed</div>
+      <div class="tool-grid">
+        <div class="tool-item">
+          <div class="tool-name">browser_action</div>
+          <div class="tool-count">179</div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-name">think</div>
+          <div class="tool-count">125</div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-name">terminal_execute</div>
+          <div class="tool-count">60</div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-name">list_requests</div>
+          <div class="tool-count">25</div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-name">agent_finish</div>
+          <div class="tool-count">16</div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-name">create_agent</div>
+          <div class="tool-count">11</div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-name">search_files</div>
+          <div class="tool-count">7</div>
+        </div>
+        <div class="tool-item">
+          <div class="tool-name">vuln_report</div>
+          <div class="tool-count">6</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan Details -->
+  <div class="section-title">Scan Configuration</div>
+  <div class="info-card" style="margin-bottom:60px">
+    <div class="scan-info">
+      <div class="info-row">
+        <div class="info-key">Run ID</div>
+        <div class="info-val">demo-testfire-net_19a7</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Target URL</div>
+        <div class="info-val">https://demo.testfire.net</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Scan Type</div>
+        <div class="info-val">Web Application</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Duration</div>
+        <div class="info-val">~30 min</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Agents Deployed</div>
+        <div class="info-val">12 specialized agents</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Total Events</div>
+        <div class="info-val">1,911 events logged</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">Vulnerabilities Found</div>
+        <div class="info-val" style="color:var(--critical)">4 confirmed (2 duplicates suppressed)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">STRIX</div>
+  <div>Security Intelligence Report — Confidential</div>
+  <div>Generated 2026-04-07 · demo.testfire.net</div>
+</footer>
+
+<script>
+function toggle(btn, id) {
+  const body = document.getElementById(id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  btn.textContent = isOpen ? 'View Details ↓' : 'Hide Details ↑';
+}
+</script>
+
+</body>
+</html>
